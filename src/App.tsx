@@ -1,42 +1,37 @@
 import { useState, useCallback } from 'react'
-import { Layout, SideSheet, Typography, Nav, Button, Avatar, Space, Tag, Divider } from '@douyinfe/semi-ui'
-import { IconMenu, IconInfoCircle } from '@douyinfe/semi-icons'
-import type { Dayjs } from 'dayjs'
+import {
+  Layout,
+  Typography,
+  Nav,
+  Avatar,
+  Space,
+  Tag,
+  Divider,
+} from '@douyinfe/semi-ui'
+import { IconInfoCircle } from '@douyinfe/semi-icons'
 import SemiThemer from './components/SemiThemer'
-import NavSub from './components/NavSub'
 import UptimeRobot from './components/UptimeRobot'
+import type { Monitor } from './types/monitor'
 import { Config } from '../Data'
 
-const { Header, Footer, Sider, Content } = Layout
+const { Header, Footer, Content } = Layout
 const { Text, Title } = Typography
 
-interface Monitor {
-  id: number
-  name: string
-  url: string
-  average: string
-  daily: Array<{ date: Dayjs; uptime: string; down: { times: number; duration: number } }>
-  total: { times: number; duration: number }
-  status: 'ok' | 'down' | 'unknow'
-}
-
 const App = () => {
-  const [visible, setVisible] = useState(false)
-  const [allMonitors, setAllMonitors] = useState<Monitor[]>([])
-  const change = () => setVisible(!visible)
 
-  const handleUpdate = useCallback((monitors: Monitor[]) => {
-    setAllMonitors((prev) => {
-      // 简单合并：按 apiKey 顺序追加，实际场景可按 id 去重
-      const existingIds = new Set(prev.map((m) => m.id))
-      const newOnes = monitors.filter((m) => !existingIds.has(m.id))
-      return [...prev, ...newOnes]
+  const [monitors, setMonitors] = useState<Monitor[]>([])
+
+  const handleUpdate = useCallback((list: Monitor[]) => {
+    setMonitors((prev) => {
+      const ids = new Set(prev.map((m) => m.id))
+      const added = list.filter((m) => !ids.has(m.id))
+      return added.length ? [...prev, ...added] : prev
     })
   }, [])
 
-  const okCount = allMonitors.filter((m) => m.status === 'ok').length
-  const downCount = allMonitors.filter((m) => m.status === 'down').length
-  const totalCount = allMonitors.length
+  const okCount = monitors.filter((m) => m.status === 'ok').length
+  const downCount = monitors.filter((m) => m.status === 'down').length
+  const totalCount = monitors.length
 
   return (
     <Layout className="app-layout">
@@ -44,7 +39,15 @@ const App = () => {
         <Nav
           mode="horizontal"
           header={{
-            logo: <Avatar src="/favicon.png" size="default" shape="square" alt="图标" style={{ borderRadius: 8 }} />,
+            logo: (
+              <Avatar
+                src="/favicon.png"
+                size="default"
+                shape="square"
+                alt="图标"
+                style={{ borderRadius: 8 }}
+              />
+            ),
             text: (
               <Space spacing={8} align="center">
                 <span className="app-title">网站状态</span>
@@ -59,37 +62,15 @@ const App = () => {
           footer={
             <Space spacing={8}>
               <SemiThemer />
-              <Button
-                id="button-sidesheet"
-                type="tertiary"
-                theme="borderless"
-                icon={<IconMenu />}
-                onClick={change}
-                aria-label="打开侧边导航"
-              />
             </Space>
           }
         />
       </Header>
 
       <Layout className="app-body">
-        <Sider className="app-sider">
-          <NavSub />
-          <SideSheet
-            title="导航"
-            visible={visible}
-            onCancel={change}
-            placement="left"
-            width={280}
-            bodyStyle={{ padding: 0 }}
-          >
-            <NavSub />
-          </SideSheet>
-        </Sider>
 
         <Content className="app-content">
           <div className="contents">
-            {/* 顶部概览区 */}
             <div className="page-header">
               <div className="page-header-left">
                 <Title heading={3} style={{ margin: 0 }}>
@@ -99,21 +80,41 @@ const App = () => {
                   基于 UptimeRobot 实时数据 · 最近 {Config.CountDays} 天
                 </Text>
               </div>
+
               {totalCount > 0 && (
                 <Space spacing={12} className="overview-stats">
                   <div className="stat-item">
-                    <Text type="tertiary" size="small">总计</Text>
-                    <Text strong style={{ fontSize: 20 }}>{totalCount}</Text>
+                    <Text type="tertiary" size="small">
+                      总计
+                    </Text>
+                    <Text strong style={{ fontSize: 20 }}>
+                      {totalCount}
+                    </Text>
                   </div>
                   <Divider layout="vertical" style={{ height: 32 }} />
                   <div className="stat-item">
-                    <Text type="tertiary" size="small">正常</Text>
-                    <Text strong style={{ fontSize: 20, color: 'var(--semi-color-success)' }}>{okCount}</Text>
+                    <Text type="tertiary" size="small">
+                      正常
+                    </Text>
+                    <Text strong style={{ fontSize: 20, color: 'var(--semi-color-success)' }}>
+                      {okCount}
+                    </Text>
                   </div>
                   <Divider layout="vertical" style={{ height: 32 }} />
                   <div className="stat-item">
-                    <Text type="tertiary" size="small">异常</Text>
-                    <Text strong style={{ fontSize: 20, color: downCount > 0 ? 'var(--semi-color-danger)' : 'var(--semi-color-text-2)' }}>
+                    <Text type="tertiary" size="small">
+                      异常
+                    </Text>
+                    <Text
+                      strong
+                      style={{
+                        fontSize: 20,
+                        color:
+                          downCount > 0
+                            ? 'var(--semi-color-danger)'
+                            : 'var(--semi-color-text-2)',
+                      }}
+                    >
                       {downCount}
                     </Text>
                   </div>
@@ -121,10 +122,9 @@ const App = () => {
               )}
             </div>
 
-            {/* 监控卡片列表 */}
             <div className="monitor-list">
-              {Config.ApiKeys.map((apiKey, index) => (
-                <UptimeRobot key={index} apikey={apiKey} onUpdate={handleUpdate} />
+              {Config.ApiKeys.map((apiKey) => (
+                <UptimeRobot key={apiKey} apikey={apiKey} onUpdate={handleUpdate} />
               ))}
             </div>
           </div>
@@ -138,14 +138,20 @@ const App = () => {
                 <Text link={{ href: 'https://jixiejidiguan.top/' }} underline size="small">
                   画的<span className="Highlight">个人记录</span>
                 </Text>
-                <Text type="tertiary" size="small">. All Rights Reserved.</Text>
+                <Text type="tertiary" size="small">
+                  . All Rights Reserved.
+                </Text>
               </Space>
               <Space spacing={4} align="center">
                 <IconInfoCircle style={{ color: 'var(--semi-color-text-2)', fontSize: 14 }} />
                 <Text type="tertiary" size="small">
                   数据来源
                 </Text>
-                <Text link={{ href: 'https://dashboard.uptimerobot.com/' }} underline size="small">
+                <Text
+                  link={{ href: 'https://dashboard.uptimerobot.com/' }}
+                  underline
+                  size="small"
+                >
                   UptimeRobot API
                 </Text>
               </Space>

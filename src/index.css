@@ -1,4 +1,14 @@
 /* ========== 基础 ========== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   color: var(--semi-color-text-0);
@@ -11,6 +21,7 @@ body {
 /* ========== 布局 ========== */
 .app-layout {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* 顶部导航 */
@@ -23,38 +34,34 @@ body {
   z-index: 100;
   border-bottom: 1px solid var(--semi-color-border);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  /* 刘海屏安全区 */
+  padding-top: env(safe-area-inset-top, 0);
 }
 
 .app-header .semi-navigation-header {
   gap: 12px;
+  min-width: 0;
+}
+
+.app-header .semi-navigation {
+  padding-left: max(12px, env(safe-area-inset-left, 0));
+  padding-right: max(12px, env(safe-area-inset-right, 0));
 }
 
 .app-title {
   font-weight: 600;
   font-size: 16px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 header.semi-layout-header .semi-navigation-footer button {
   margin-right: 0;
 }
 
-/* 主体区域 */
+/* 主体区域：顶栏高度约 60px + safe-area */
 .app-body {
-  margin-top: 60px;
-}
-
-/* 侧边栏 */
-.app-sider {
-  background-color: var(--semi-color-bg-2);
-  border-right: 1px solid var(--semi-color-border);
-  position: fixed;
-  overflow: auto;
-  top: 60px;
-  left: 0;
-  bottom: 0;
-  z-index: 99;
-  width: 220px !important;
+  margin-top: calc(60px + env(safe-area-inset-top, 0px));
 }
 
 .nav-sub-wrapper {
@@ -76,19 +83,15 @@ header.semi-layout-header .semi-navigation-footer button {
   height: 100%;
 }
 
-/* 展开关闭侧边栏内容区域 */
 .semi-sidesheet .semi-sidesheet-body {
   padding: 0;
 }
 
-#button-sidesheet {
-  display: none;
-}
 
 /* 主内容 */
 .app-content {
-  margin-left: 220px;
-  min-height: calc(100vh - 60px);
+  min-height: calc(100vh - 60px - env(safe-area-inset-top, 0px));
+  min-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   background: var(--semi-color-bg-0);
@@ -100,7 +103,6 @@ header.semi-layout-header .semi-navigation-footer button {
   max-width: 1100px;
   width: 100%;
   margin: 0 auto;
-  box-sizing: border-box;
 }
 
 /* ========== 页面头部概览 ========== */
@@ -117,6 +119,7 @@ header.semi-layout-header .semi-navigation-footer button {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .overview-stats {
@@ -124,6 +127,7 @@ header.semi-layout-header .semi-navigation-footer button {
   border: 1px solid var(--semi-color-border);
   border-radius: 12px;
   padding: 12px 20px;
+  flex-shrink: 0;
 }
 
 .stat-item {
@@ -151,6 +155,18 @@ header.semi-layout-header .semi-navigation-footer button {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
 }
 
+/* 卡片内部 Semi 默认 padding 在小屏收紧 */
+.monitor-card .semi-card-header,
+.monitor-card .semi-card-body {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.monitor-card .semi-card-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .loading-card .loading-wrapper {
   display: flex;
   justify-content: center;
@@ -158,10 +174,17 @@ header.semi-layout-header .semi-navigation-footer button {
   min-height: 120px;
 }
 
-/* 卡片标题 */
 .card-title-row {
   display: flex;
   align-items: center;
+  min-width: 0;
+}
+
+.card-title-row .semi-typography {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(420px, 55vw);
 }
 
 .status-dot {
@@ -172,24 +195,30 @@ header.semi-layout-header .semi-navigation-footer button {
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent);
 }
 
-/* 卡片内容 */
 .card-body {
   padding: 4px 0 8px;
 }
 
+/* 指标区：桌面横向，小屏网格 */
 .metrics-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
   margin-bottom: 20px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .metric-block {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 100px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.metric-divider {
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .metric-value-row {
@@ -198,9 +227,15 @@ header.semi-layout-header .semi-navigation-footer button {
   gap: 6px;
 }
 
+.metric-value {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
 .link-block {
-  flex: 1;
-  min-width: 120px;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* 时间轴区域 */
@@ -228,34 +263,35 @@ header.semi-layout-header .semi-navigation-footer button {
   height: 8px;
   border-radius: 2px;
   display: inline-block;
+  flex-shrink: 0;
 }
 
-/* 可用率条 */
 .tags-container {
-  box-sizing: border-box;
   width: 100%;
   display: flex;
   flex-wrap: nowrap;
   gap: 2px;
   align-items: center;
   padding: 2px 0;
+  /* 天数很多时仍可横向轻微滚动，避免完全挤没 */
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
 .uptime-bar {
   height: 28px;
-  line-height: 28px;
   margin: 0;
   border-radius: 4px;
-  flex: 1;
-  min-width: 5px;
-  white-space: nowrap;
-  text-align: center;
+  flex: 1 1 0;
+  min-width: 6px;
   box-sizing: border-box;
   transition: opacity 0.15s, transform 0.1s;
   cursor: pointer;
 }
 
-.uptime-bar:hover {
+.uptime-bar:hover,
+.uptime-bar:active {
   opacity: 0.85;
   transform: scaleY(1.08);
 }
@@ -264,6 +300,7 @@ header.semi-layout-header .semi-navigation-footer button {
 .app-footer {
   border-top: 1px solid var(--semi-color-border);
   padding: 20px 0;
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0));
   background: var(--semi-color-bg-1);
   margin-top: auto;
 }
@@ -279,44 +316,93 @@ header.semi-layout-header .semi-navigation-footer button {
   text-align: center;
 }
 
-/* ========== 响应式 ========== */
-@media screen and (max-width: 768px) {
-  .app-sider {
-    display: none;
-  }
-
-  #button-sidesheet {
-    display: block;
-  }
-
-  .app-content {
-    margin-left: 0;
-  }
+/* ========== 平板（≤1024） ========== */
+@media screen and (max-width: 1024px) {
 
   .contents {
-    padding: 16px 12px 32px;
+    padding: 24px 20px 36px;
+  }
+
+  .footer-inner {
+    padding: 0 20px;
+  }
+
+  .card-title-row .semi-typography {
+    max-width: min(360px, 48vw);
+  }
+}
+
+/* ========== 平板竖屏 / 大手机（≤768） ========== */
+@media screen and (max-width: 768px) {
+
+  .contents {
+    padding: 16px 14px 28px;
   }
 
   .page-header {
     flex-direction: column;
     align-items: stretch;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+    gap: 14px;
   }
 
   .overview-stats {
+    width: 100%;
     justify-content: space-around;
+    padding: 10px 12px;
   }
 
-  .metrics-row {
+  .stat-item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .monitor-list {
     gap: 12px;
   }
 
-  .metric-block {
-    min-width: 80px;
+  .monitor-card .semi-card-header,
+  .monitor-card .semi-card-body {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
-  .footer-inner {
-    padding: 0 12px;
+  .monitor-card .semi-card-footer {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .card-title-row .semi-typography {
+    max-width: min(280px, 58vw);
+    font-size: 15px !important;
+  }
+
+  /* 指标：两列网格，隐藏竖线分隔 */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    align-items: start;
+  }
+
+  .metric-divider {
+    display: none !important;
+  }
+
+  .metric-block {
+    flex: none;
+  }
+
+  .link-block {
+    grid-column: 1 / -1;
+  }
+
+  .metric-value {
+    font-size: 24px;
+  }
+
+  .timeline-label {
+    gap: 6px;
   }
 
   .uptime-bar {
@@ -324,11 +410,93 @@ header.semi-layout-header .semi-navigation-footer button {
     min-width: 4px;
     border-radius: 3px;
   }
+
+  .footer-inner {
+    padding: 0 14px;
+  }
 }
 
+/* ========== 小屏手机（≤480） ========== */
 @media screen and (max-width: 480px) {
+  .app-title {
+    font-size: 15px;
+  }
+
+  .contents {
+    padding: 12px 10px 24px;
+  }
+
+  .page-header-left .semi-typography-h3 {
+    font-size: 18px !important;
+  }
+
+  .overview-stats {
+    padding: 8px 8px;
+    border-radius: 10px;
+  }
+
+  .monitor-card {
+    border-radius: 10px !important;
+  }
+
+  .monitor-card .semi-card-header,
+  .monitor-card .semi-card-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .monitor-card .semi-card-footer {
+    padding: 10px 12px !important;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  /* 页脚三列在极窄屏改为上下：日期 / 摘要 / 今天 */
+  .monitor-card .semi-card-footer .semi-typography {
+    font-size: 12px;
+  }
+
+  .card-title-row .semi-typography {
+    max-width: min(200px, 52vw);
+  }
+
+  .metrics-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    margin-bottom: 14px;
+  }
+
+  .metric-value {
+    font-size: 22px;
+  }
+
   .timeline-label {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .uptime-bar {
+    height: 18px;
+    min-width: 3px;
+    border-radius: 2px;
+  }
+
+  .tags-container {
+    gap: 1px;
+  }
+
+  .footer-inner {
+    padding: 0 10px;
+  }
+}
+
+/* ========== 超小屏（≤360） ========== */
+@media screen and (max-width: 360px) {
+  .metrics-row {
+    grid-template-columns: 1fr;
+  }
+
+  .card-title-row .semi-typography {
+    max-width: 140px;
   }
 }
