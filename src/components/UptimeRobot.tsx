@@ -48,7 +48,10 @@ function UptimeRobot({ apikey, onUpdate }: { apikey: string; onUpdate?: (monitor
     }
 
     return monitors.map((monitor) => {
-        const timelineItems = (monitor.daily || []).map((data) => {
+        // 时间正序：左最远 → 右今天
+        const displayDaily = [...(monitor.daily || [])].reverse()
+
+        const timelineItems = displayDaily.map((data) => {
             const uptime = parseFloat(data.uptime)
             let text = `${data.date.format('YYYY-MM-DD ')}`
 
@@ -60,28 +63,56 @@ function UptimeRobot({ apikey, onUpdate }: { apikey: string; onUpdate?: (monitor
                 text += `故障 ${data.down.times} 次，累计 ${formatDuration(data.down.duration)}，可用率 ${data.uptime}%`
             }
 
+            // 按每日 uptime 独立着色
+            let bgColor = 'var(--semi-color-fill-2)' // 无数据中性色
+            if (uptime > 0 || data.down.times > 0) {
+                if (uptime >= 100) {
+                    bgColor = 'var(--semi-color-success)'
+                } else if (uptime >= 99) {
+                    bgColor = 'var(--semi-color-warning)'
+                } else {
+                    bgColor = 'var(--semi-color-danger)'
+                }
+            }
+
             return (
-                <Tooltip content={text}>
-                    <span className='tags' style={{ backgroundColor: `${monitor.status === 'ok' ? 'var(--semi-color-success)' : 'var(--semi-color-danger)'}` }}></span>
+                <Tooltip key={data.date.format('YYYYMMDD')} content={text}>
+                    <span className='tags' style={{ backgroundColor: bgColor }} />
                 </Tooltip>
             )
         })
 
-        const summaryText = monitor.total?.times ? `最近 ${CountDays} 天故障 ${monitor.total.times} 次，累计 ${formatDuration(monitor.total.duration)}，平均可用率 ${monitor.average}%` : `最近 ${CountDays} 天可用率 ${monitor.average}%`
+        const summaryText = monitor.total?.times
+            ? `最近 ${CountDays} 天故障 ${monitor.total.times} 次，累计 ${formatDuration(monitor.total.duration)}，平均可用率 ${monitor.average}%`
+            : `最近 ${CountDays} 天可用率 ${monitor.average}%`
 
-        const lastUpdateDate = monitor.daily?.length > 0 ? monitor.daily[monitor.daily.length - 1].date.format('YYYY-MM-DD') : ''
+        const oldestDate = monitor.daily?.length > 0
+            ? monitor.daily[monitor.daily.length - 1].date.format('YYYY-MM-DD')
+            : ''
 
         return (
-            <Card shadows='hover' key={monitor.id} style={{ marginBottom: '12px', boxSizing: 'content-box' }}
-                title={ShowLink ? <Typography.Title heading={5} link={{ href: monitor.url }} underline>{monitor.name}</Typography.Title> : monitor.name}
-                headerExtraContent={<span style={{ color: `${monitor.status === 'ok' ? 'var(--semi-color-success)' : 'var(--semi-color-danger)'}` }}>{statusMap[monitor.status] || '未知'}</span>}
+            <Card
+                shadows='hover'
+                key={monitor.id}
+                style={{ marginBottom: '12px', boxSizing: 'content-box' }}
+                title={ShowLink
+                    ? <Typography.Title heading={5} link={{ href: monitor.url }} underline>{monitor.name}</Typography.Title>
+                    : monitor.name}
+                headerExtraContent={
+                    <span style={{ color: monitor.status === 'ok' ? 'var(--semi-color-success)' : 'var(--semi-color-danger)' }}>
+                        {statusMap[monitor.status] || '未知'}
+                    </span>
+                }
                 footerLine={true}
                 footerStyle={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                footer={<>
-                    <Typography.Text>今天</Typography.Text>
-                    <Typography.Text>{summaryText}</Typography.Text>
-                    <Typography.Text>{lastUpdateDate}</Typography.Text>
-                </>}>
+                footer={
+                    <>
+                        <Typography.Text>{oldestDate}</Typography.Text>
+                        <Typography.Text>{summaryText}</Typography.Text>
+                        <Typography.Text>今天</Typography.Text>
+                    </>
+                }
+            >
                 <div className='tags-container'>{timelineItems}</div>
             </Card>
         )

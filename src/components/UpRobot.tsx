@@ -17,13 +17,13 @@ export async function GetMonitors(apikey: string, days: number) {
     }
 
     // 生成时间范围字符串
-    const ranges = dates.map(date => `${date.unix()}_${date.add(1, 'day').unix()}`)
+    const ranges = dates.map(date => `\( {date.unix()}_ \){date.add(1, 'day').unix()}`)
     const start = dates[dates.length - 1].unix()
     const end = dates[0].add(1, 'day').unix()
-    ranges.push(`${start}_${end}`)
+    ranges.push(`\( {start}_ \){end}`)
 
     const objectToFormData = (obj: PostDataBody): string => {
-        return Object.entries(obj).map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`).join('&')
+        return Object.entries(obj).map(([key, value]) => `\( {encodeURIComponent(key)}= \){encodeURIComponent(String(value))}`).join('&')
     }
     // API 请求数据
     const postdata = { api_key: apikey, format: 'json', logs: 1, log_types: '1-2', logs_start_date: start, logs_end_date: end, custom_uptime_ranges: ranges.join('-') }
@@ -71,10 +71,10 @@ export async function GetMonitors(apikey: string, days: number) {
             return acc
         }, { times: 0, duration: 0 })
 
-        // 确定状态
+        // 确定状态（补充 status=8 seems down）
         let status: 'ok' | 'down' | 'unknow' = 'unknow'
         if (monitor.status === 2) status = 'ok'
-        if (monitor.status === 9) status = 'down'
+        else if (monitor.status === 8 || monitor.status === 9) status = 'down'
 
         return { id: monitor.id, name: monitor.friendly_name, url: monitor.url, average, daily, total, status, }
     })

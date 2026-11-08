@@ -104,10 +104,15 @@ footer.semi-layout-footer>div {
   height: 24px;
   line-height: 24px;
   margin: 0;
-  border-radius: 4px;
+  border-radius: 3px;
   flex: 1;
-  min-width: max-content;
+  min-width: 4px;          /* 防止天数过多时完全挤没 */
   white-space: nowrap;
   text-align: center;
   box-sizing: border-box;
+  transition: opacity 0.15s;
+}
+
+.tags:hover {
+  opacity: 0.85;
 }
