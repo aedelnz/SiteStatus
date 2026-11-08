@@ -1,49 +1,53 @@
-import { useEffect, useState } from "react"
-import { Button, Toast } from "@douyinfe/semi-ui"
-import { IconMoon, IconSun } from "@douyinfe/semi-icons"
-// 主题切换localStorage键值
+import { useEffect, useState } from 'react'
+import { Button, Toast, Tooltip } from '@douyinfe/semi-ui'
+import { IconMoon, IconSun } from '@douyinfe/semi-icons'
+
 const STORAGE_KEY = 'semi-theme-mode'
 
 const SemiTheme = () => {
-    // 初始化主题模式
-    const getInitialTheme = () => {
-        const savedTheme = localStorage.getItem(STORAGE_KEY)
-        return savedTheme === 'dark' ? 'dark' : 'light'
+  const getInitialTheme = () => {
+    const savedTheme = localStorage.getItem(STORAGE_KEY)
+    return savedTheme === 'dark' ? 'dark' : 'light'
+  }
+
+  const [themeMode, setThemeMode] = useState(getInitialTheme())
+  const body = document.body
+
+  useEffect(() => {
+    if (themeMode === 'dark') {
+      body.setAttribute('theme-mode', 'dark')
+    } else {
+      body.removeAttribute('theme-mode')
     }
+  }, [body, themeMode])
 
-    // 主题切换
-    const [themeMode, setThemeMode] = useState(getInitialTheme())
-    const body = document.body
+  const setLightMode = () => {
+    body.removeAttribute('theme-mode')
+    localStorage.setItem(STORAGE_KEY, 'light')
+    setThemeMode('light')
+    Toast.success({ content: '已切换到浅色模式', duration: 1.2, stack: true })
+  }
 
-    // 同步主题到DOM
-    useEffect(() => {
-        if (themeMode === 'dark') {
-            body.setAttribute('theme-mode', 'dark')
-        } else {
-            body.removeAttribute('theme-mode')
-        }
-    }, [body, themeMode])
-    // 切换浅色模式
-    const setLightMode = () => {
-        body.removeAttribute('theme-mode')
-        localStorage.setItem(STORAGE_KEY, 'light')
-        setThemeMode('light')
-        Toast.success({ content: '浅色模式已启用', duration: 1, stack: true })
-    }
-    // 切换深色模式
-    const setDarkMode = () => {
-        body.setAttribute('theme-mode', 'dark')
-        localStorage.setItem(STORAGE_KEY, 'dark')
-        setThemeMode('dark')
-        Toast.success({ content: '深色模式已启用', duration: 1, stack: true })
-    }
+  const setDarkMode = () => {
+    body.setAttribute('theme-mode', 'dark')
+    localStorage.setItem(STORAGE_KEY, 'dark')
+    setThemeMode('dark')
+    Toast.success({ content: '已切换到深色模式', duration: 1.2, stack: true })
+  }
 
-    return (
-        <>
-            <Button type="tertiary" icon={themeMode === 'light' ? <IconSun /> : <IconMoon />} onClick={themeMode === 'light' ? setDarkMode : setLightMode} />
-        </>
+  const isLight = themeMode === 'light'
 
-    )
+  return (
+    <Tooltip content={isLight ? '切换深色模式' : '切换浅色模式'} position="bottom">
+      <Button
+        type="tertiary"
+        theme="borderless"
+        icon={isLight ? <IconSun size="large" /> : <IconMoon size="large" />}
+        onClick={isLight ? setDarkMode : setLightMode}
+        aria-label={isLight ? '切换深色模式' : '切换浅色模式'}
+      />
+    </Tooltip>
+  )
 }
 
 export default SemiTheme
