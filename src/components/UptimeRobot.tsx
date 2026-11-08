@@ -21,7 +21,6 @@ import {
   IconTickCircle,
   IconAlertTriangle,
   IconHelpCircle,
-  IconLink,
   IconExternalOpen,
 } from '@douyinfe/semi-icons'
 import dayjs from 'dayjs'

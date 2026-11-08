@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { Layout, SideSheet, Typography, Nav, Button, Avatar, Space, Tag, Divider } from '@douyinfe/semi-ui'
-import { IconMenu, IconPulse, IconInfoCircle } from '@douyinfe/semi-icons'
+import { IconMenu, IconInfoCircle } from '@douyinfe/semi-icons'
+import type { Dayjs } from 'dayjs'
 import SemiThemer from './components/SemiThemer'
 import NavSub from './components/NavSub'
 import UptimeRobot from './components/UptimeRobot'
@@ -14,7 +15,7 @@ interface Monitor {
   name: string
   url: string
   average: string
-  daily: Array<{ date: any; uptime: string; down: { times: number; duration: number } }>
+  daily: Array<{ date: Dayjs; uptime: string; down: { times: number; duration: number } }>
   total: { times: number; duration: number }
   status: 'ok' | 'down' | 'unknow'
 }
